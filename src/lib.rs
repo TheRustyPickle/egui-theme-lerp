@@ -352,11 +352,27 @@ impl ThemeAnimator {
             );
         }
 
-        new_visual.code_bg_color = interpolate_color(
-            start_visual.code_bg_color,
-            end_visual.code_bg_color,
-            self.progress,
-        );
+        {
+            new_visual.code.bg_color = interpolate_color(
+                start_visual.code.bg_color,
+                end_visual.code.bg_color,
+                self.progress,
+            );
+
+            new_visual.code.text_color = interpolate_opt_color(
+                start_visual.code.text_color,
+                end_visual.code.text_color,
+                start_visual.text_color(),
+                end_visual.text_color(),
+                self.progress,
+            );
+
+            new_visual.code.stroke.color = interpolate_color(
+                start_visual.code.stroke.color,
+                end_visual.code.stroke.color,
+                self.progress,
+            );
+        }
 
         {
             new_visual.warn_fg_color = interpolate_color(
@@ -412,6 +428,81 @@ impl ThemeAnimator {
             start_visual.disabled_alpha..=end_visual.disabled_alpha,
             self.progress,
         );
+
+        {
+            new_visual.grid.stripe_fill = interpolate_opt_color(
+                start_visual.grid.stripe_fill,
+                end_visual.grid.stripe_fill,
+                start_visual.grid_stripe_fill(),
+                end_visual.grid_stripe_fill(),
+                self.progress,
+            );
+        }
+
+        {
+            new_visual.table.stripe_fill = interpolate_opt_color(
+                start_visual.table.stripe_fill,
+                end_visual.table.stripe_fill,
+                start_visual.table_stripe_fill(),
+                end_visual.table_stripe_fill(),
+                self.progress,
+            );
+            new_visual.table.header_fill = interpolate_color(
+                start_visual.table.header_fill,
+                end_visual.table.header_fill,
+                self.progress,
+            );
+            new_visual.table.hovered_row_fill = interpolate_opt_color(
+                start_visual.table.hovered_row_fill,
+                end_visual.table.hovered_row_fill,
+                start_visual.table_hovered_row_fill(),
+                end_visual.table_hovered_row_fill(),
+                self.progress,
+            );
+            new_visual.table.selected_row_fill = interpolate_opt_color(
+                start_visual.table.selected_row_fill,
+                end_visual.table.selected_row_fill,
+                start_visual.table_selected_row_fill(),
+                end_visual.table_selected_row_fill(),
+                self.progress,
+            );
+            new_visual.table.outer_stroke.color = interpolate_color(
+                start_visual.table.outer_stroke.color,
+                end_visual.table.outer_stroke.color,
+                self.progress,
+            );
+            new_visual.table.header_stroke.color = interpolate_color(
+                start_visual.table.header_stroke.color,
+                end_visual.table.header_stroke.color,
+                self.progress,
+            );
+            new_visual.table.row_stroke.color = interpolate_color(
+                start_visual.table.row_stroke.color,
+                end_visual.table.row_stroke.color,
+                self.progress,
+            );
+            new_visual.table.column_stroke.color = interpolate_color(
+                start_visual.table.column_stroke.color,
+                end_visual.table.column_stroke.color,
+                self.progress,
+            );
+
+            if start_visual.table.resize_stroke.is_some()
+                || end_visual.table.resize_stroke.is_some()
+            {
+                let mut stroke = end_visual.table_resize_stroke();
+                stroke.color = interpolate_color(
+                    start_visual.table_resize_stroke().color,
+                    stroke.color,
+                    self.progress,
+                );
+                new_visual.table.resize_stroke = Some(stroke);
+            }
+        }
+
+        if self.progress == 1.0 {
+            new_visual = end_visual.clone();
+        }
 
         ui.set_visuals(new_visual);
 
